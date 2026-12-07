@@ -113,29 +113,18 @@ function formatWeekRange(first: Date, last: Date): string {
   return `${fm} ${first.getUTCDate()} – ${last.getUTCDate()}, ${fy}`;
 }
 
-async function loadPrayerData(
-  years: number[],
-): Promise<YearlyPrayerData | null> {
-  const files = await Promise.all(
-    years.map(async (year) => {
-      try {
-        const filePath = path.join(
-          process.cwd(),
-          "public",
-          "data",
-          `${year}_prayer_times.json`,
-        );
-        return JSON.parse(
-          await fs.readFile(filePath, "utf-8"),
-        ) as YearlyPrayerData;
-      } catch {
-        return null;
-      }
-    }),
-  );
-
-  const loaded = files.filter((f): f is YearlyPrayerData => f !== null);
-  return loaded.length ? Object.assign({}, ...loaded) : null;
+async function loadPrayerData(): Promise<YearlyPrayerData | null> {
+  try {
+    const filePath = path.join(
+      process.cwd(),
+      "public",
+      "data",
+      "prayer_times.json",
+    );
+    return JSON.parse(await fs.readFile(filePath, "utf-8")) as YearlyPrayerData;
+  } catch {
+    return null;
+  }
 }
 
 // ---- page ----
@@ -149,16 +138,9 @@ export default async function WeeklyPrayerTimes({
   const week = buildWeek(weekOffset);
   const prevWeek = buildWeek(weekOffset - 1);
   const nextWeek = buildWeek(weekOffset + 1);
-  const years = [
-    ...new Set(
-      [...week, ...prevWeek, ...nextWeek].map((d) => d.date.getUTCFullYear()),
-    ),
-  ];
-  const loadedData = await loadPrayerData(years);
+  const loadedData = await loadPrayerData();
 
-  // Only today's year failing to load means the site's data is broken;
-  // other years may simply not have been generated yet.
-  if (!loadedData && years.includes(getZonedNow().year)) {
+  if (!loadedData) {
     return (
       <div style={styles.page}>
         <Header />

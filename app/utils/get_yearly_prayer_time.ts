@@ -1,12 +1,28 @@
 // TODO: FIX JUMA PRAYER TIME (Waterloo has two iqamah for juma dhuhr prayer)
 // Run this script using: npx ts-node app/utils/get_yearly_prayer_time.ts
-// Run it yearly to prepare prayer times data for the current year.
+// Run it yearly to refresh prayer times through the end of next year.
+// Existing data is merged, not replaced.
 // CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npx ts-node app/utils/get_yearly_prayer_time.ts
 
 import puppeteer, { Page, type Browser } from "puppeteer";
 import fs from "fs";
 
 const url = "https://waterloomasjid.com/main/index.php/prayers";
+
+const MONTHS = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
 
 interface ExtractedDay {
   year: string;
@@ -15,10 +31,13 @@ interface ExtractedDay {
   prayers: Record<string, { azan: string; iqamah: string }>;
 }
 
-async function pageExtraction(page: Page): Promise<(ExtractedDay | null)[]> {
-  return await page.evaluate(() => {
+async function pageExtraction(
+  page: Page,
+  targetYears: string[],
+): Promise<(ExtractedDay | null)[]> {
+  return await page.evaluate((targetYears) => {
+    const target = new Set(targetYears);
     const rows = Array.from(document.querySelectorAll(".row"));
-    console.log(`Found ${rows.length} rows in the page`);
 
     const extractedDays = rows.map((row) => {
       const monthyear =
@@ -26,11 +45,7 @@ async function pageExtraction(page: Page): Promise<(ExtractedDay | null)[]> {
       const monthName = monthyear.split(" ")[0];
       const yearName = monthyear.split(" ")[1] || "";
 
-      const currentYear = new Date().getFullYear().toString();
-      if (yearName !== currentYear) {
-        console.log(
-          `Skipping row for year ${yearName}, current year is ${currentYear}`,
-        );
+      if (!target.has(yearName)) {
         return null;
       }
 
@@ -70,7 +85,7 @@ async function pageExtraction(page: Page): Promise<(ExtractedDay | null)[]> {
       };
     });
     return extractedDays;
-  });
+  }, targetYears);
 }
 
 async function extractPrayerTimes() {
@@ -100,31 +115,46 @@ async function extractPrayerTimes() {
     await page.waitForSelector(".prayer-timetable", { timeout: 30000 });
     console.log("Prayer timetable found on the page");
 
+    const currentYear = new Date().getFullYear();
+    const targetYears = [currentYear, currentYear + 1].map(String);
+    const endTimestamp = Date.UTC(currentYear + 1, 11, 31);
+
     const yearPrayerTimes: {
       [key: string]: Record<string, { azan: string; iqamah: string }>;
     } = {};
 
-    while (true) {
-      const extractedData = await pageExtraction(page);
+    for (let pageNumber = 0; pageNumber < 130; pageNumber++) {
+      const extractedData = await pageExtraction(page, targetYears);
+      let reachedEnd = false;
+
       for (const dayData of extractedData) {
-        if (dayData) {
-          const key = `${dayData.year}-${dayData.month}-${dayData.day}`;
-          yearPrayerTimes[key] = dayData.prayers;
+        if (!dayData) continue;
+        const key = `${dayData.year}-${dayData.month}-${dayData.day}`;
+        yearPrayerTimes[key] = dayData.prayers;
+        const monthIndex = MONTHS.indexOf(dayData.month);
+        if (
+          Date.UTC(Number(dayData.year), monthIndex, dayData.day) >=
+          endTimestamp
+        ) {
+          reachedEnd = true;
         }
       }
-      if (extractedData.some((day) => day === null)) {
-        console.log("No data extracted from the page", "warn");
-        break;
-      }
+
+      if (reachedEnd) break;
       await page.click("#prayer-timetable-header-next");
     }
 
-    const currentYear = new Date().getFullYear().toString();
-    fs.writeFileSync(
-      `./public/data/${currentYear}_prayer_times.json`,
-      JSON.stringify(yearPrayerTimes, null, 2),
+    const outputPath = "./public/data/prayer_times.json";
+    let existing: typeof yearPrayerTimes = {};
+    try {
+      existing = JSON.parse(fs.readFileSync(outputPath, "utf-8"));
+    } catch {}
+
+    const merged = { ...existing, ...yearPrayerTimes };
+    fs.writeFileSync(outputPath, JSON.stringify(merged, null, 2));
+    console.log(
+      `Saved ${Object.keys(yearPrayerTimes).length} days (${Object.keys(merged).length} total)`,
     );
-    console.log("Prayer times extraction completed successfully!");
   } catch (error) {
     if (error instanceof Error) {
       console.log("Error during extraction", error);

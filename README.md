@@ -63,7 +63,7 @@ Each component folder follows this convention:
 
 One news item per line. Each line starts with a date.
 
-### Prayer times — `public/data/{year}_prayer_times.json`
+### Prayer times — `public/data/prayer_times.json`
 
 Pre-generated yearly prayer times keyed by `"YYYY-M-D"`. Generated via the scraper:
 

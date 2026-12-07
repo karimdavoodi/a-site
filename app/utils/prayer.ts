@@ -11,12 +11,7 @@ export const getPrayerTime = async () => {
   // Use the mosque's timezone, not the server's (deployed servers run in UTC)
   const now = getZonedNow();
   const currentYear = now.year.toString();
-  const dir = path.join(
-    process.cwd(),
-    "public",
-    "data",
-    `${currentYear}_prayer_times.json`,
-  );
+  const dir = path.join(process.cwd(), "public", "data", "prayer_times.json");
 
   let yearlyData: {
     [key: string]: Record<string, { azan: string; iqamah: string }>;
