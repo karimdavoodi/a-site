@@ -88,10 +88,10 @@ export function parseTimeToMinutes(timeStr: string): number {
  * Returns the index of the next prayer (0 = Fajr, 1 = Dhuhr, etc.).
  * If all prayers for today have passed, returns -1.
  *
- * @param athanTimes - Array of 5 athan time strings (Fajr through Isha)
+ * @param times - Array of 5 time strings (Fajr through Isha), athan or iqamah
  * @param day - Current day of the month (to verify prayers are for today)
  */
-export function getNextPrayerIndex(athanTimes: string[], day: number): number {
+export function getNextPrayerIndex(times: string[], day: number): number {
   // Compare in the mosque's timezone so a UTC server and visitors in other
   // timezones agree on what "today" and "now" mean.
   const now = getZonedNow();
@@ -103,8 +103,8 @@ export function getNextPrayerIndex(athanTimes: string[], day: number): number {
 
   const nowMinutes = now.hours * 60 + now.minutes;
 
-  for (let i = 0; i < athanTimes.length; i++) {
-    const minutes = parsePrayerTimeToMinutes(athanTimes[i], PRAYER_NAMES[i]);
+  for (let i = 0; i < times.length; i++) {
+    const minutes = parsePrayerTimeToMinutes(times[i], PRAYER_NAMES[i]);
     if (minutes >= 0 && nowMinutes < minutes) {
       return i;
     }

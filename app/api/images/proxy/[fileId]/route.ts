@@ -31,17 +31,27 @@ export async function GET(
 
   const driveUrl = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${key}`;
 
-  let res: Response;
+  let res: Response | undefined;
   try {
     res = await fetch(driveUrl);
   } catch (err) {
-    console.error(`Failed to fetch image ${fileId} from Google Drive:`, err);
-    return new NextResponse("Failed to fetch image", { status: 502 });
+    console.error(`Failed to fetch image ${fileId} from Drive API:`, err);
+  }
+
+  // The Drive API media endpoint is sometimes blocked with a 403 "automated
+  // queries" page (even for public files), so fall back to the public CDN.
+  if (!res || !res.ok) {
+    try {
+      res = await fetch(`https://lh3.googleusercontent.com/d/${fileId}`);
+    } catch (err) {
+      console.error(`Failed to fetch image ${fileId} from CDN:`, err);
+      return new NextResponse("Failed to fetch image", { status: 502 });
+    }
   }
 
   if (!res.ok) {
     console.error(
-      `Google Drive returned ${res.status} for file ${fileId}: ${res.statusText}`,
+      `Google returned ${res.status} for file ${fileId}: ${res.statusText}`,
     );
     return new NextResponse("Image not found", { status: 404 });
   }

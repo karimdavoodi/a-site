@@ -128,7 +128,7 @@ export function PrayerTimesClient({ prayers, day }: PrayerTimesClientProps) {
   if (day <= 0) return null;
 
   const nextIndex = getNextPrayerIndex(
-    prayers.map((p) => p.athan),
+    prayers.map((p) => p.iqamah),
     day,
   );
 
