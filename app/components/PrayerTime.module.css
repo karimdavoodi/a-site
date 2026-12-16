@@ -1,7 +1,7 @@
 /* ── Container ──────────────────────────────────────────────────────── */
 .container {
   width: 100%;
-  padding: var(--space-xl) var(--content-padding);
+  padding: var(--space-md) var(--content-padding);
   display: flex;
   flex-direction: column;
   align-items: center;

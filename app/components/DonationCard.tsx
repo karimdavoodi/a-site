@@ -6,7 +6,7 @@ import infoData from "@public/data/info.json";
 const styles: Record<string, CSSProperties> = {
   container: {
     width: "100%",
-    padding: "var(--space-xl) var(--content-padding)",
+    padding: "var(--space-md) var(--content-padding) var(--space-xl)",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
