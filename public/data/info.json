@@ -26,6 +26,13 @@
       "tiktok": ""
     }
   },
+  "donation": {
+    "whyTitle": "Why Donate?",
+    "whyText": "Al-Salaam Islamic Centre relies on the generosity of our community to keep our doors open for daily prayers, programs, and families across Kitchener and Waterloo. Currently, the masjid is paying off its building through substantial monthly installments, and every contribution (one-time or monthly) brings us closer to fully owning our home.",
+    "quote": "Whoever builds a mosque for Allah, Allah will build for him a house in Paradise.",
+    "quoteSource": "Sahih al-Bukhari 450",
+    "fundsNote": ""
+  },
   "usefulLinks": [
     {
       "title": "Quran",

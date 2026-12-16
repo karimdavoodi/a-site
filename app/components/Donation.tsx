@@ -32,7 +32,7 @@ export const Donation = () => {
 
 const styles: Record<string, CSSProperties> = {
   donateButton: {
-    backgroundColor: "var(--color-accent)",
+    backgroundColor: "var(--color-donate-bg)",
     color: "#0d3b2e",
     border: "none",
     padding: "6px 18px",
