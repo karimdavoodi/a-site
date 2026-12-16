@@ -14,7 +14,6 @@ export const News = async () => {
       <div className={styles.list}>
         {newsItems.map((item, index) => (
           <article key={index} className={styles.item}>
-            {index === 0 && <span className={styles.badge}>New</span>}
             <p className={styles.text}>{item}</p>
           </article>
         ))}
