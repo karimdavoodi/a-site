@@ -125,6 +125,8 @@ type PrayerTimesClientProps = {
 };
 
 export function PrayerTimesClient({ prayers, day }: PrayerTimesClientProps) {
+  const [showNotes, setShowNotes] = useState(false);
+
   if (day <= 0) return null;
 
   const nextIndex = getNextPrayerIndex(
@@ -134,13 +136,35 @@ export function PrayerTimesClient({ prayers, day }: PrayerTimesClientProps) {
 
   return (
     <section id="prayer" className={styles.container}>
-      <h2 className="sectionTitle">Prayer Times</h2>
+      <h2 className="sectionTitle">
+        Prayer Times
+        {infoData.prayerNotes?.length > 0 && (
+          <button
+            type="button"
+            className={styles.titleNote}
+            onClick={() => setShowNotes((open) => !open)}
+            aria-expanded={showNotes}
+            aria-controls="prayer-notes"
+            aria-label="Prayer time notes"
+          >
+            ⓘ
+          </button>
+        )}
+      </h2>
       <p className={styles.juma}>
         Juma Prayer{" "}
         <span className={styles.jumaTime}>
           {infoData.prayerTime.jumaPrayerTime}
         </span>
       </p>
+
+      {showNotes && (
+        <ul id="prayer-notes" className={styles.notesCard}>
+          {infoData.prayerNotes.map((note, i) => (
+            <li key={i}>{note}</li>
+          ))}
+        </ul>
+      )}
 
       <div className={styles.daily}>
         {prayers.map((prayer, i) => (

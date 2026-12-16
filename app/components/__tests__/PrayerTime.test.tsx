@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { PrayerTimes } from "../PrayerTime";
 
 // Mock info.json
@@ -9,6 +9,10 @@ jest.mock(
     prayerTime: {
       jumaPrayerTime: "1:30 PM",
     },
+    prayerNotes: [
+      "Wudu space in the Masjid is limited — please be mindful, especially at peak times.",
+      "Parking is limited, especially for Juma prayer — please park nearby if possible.",
+    ],
   }),
   { virtual: true },
 );
@@ -73,6 +77,21 @@ describe("PrayerTimes", () => {
     const link = screen.getByText("View Weekly Prayer Times →");
     expect(link).toBeInTheDocument();
     expect(link).toHaveAttribute("href", "/weekly_prayer_times");
+  });
+
+  it("shows notes only after clicking the Notes button", () => {
+    render(<PrayerTimes data={mockData} />);
+
+    const button = screen.getByRole("button", { name: /notes/i });
+    expect(screen.queryByText(/Wudu space/)).not.toBeInTheDocument();
+
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/Wudu space/)).toBeInTheDocument();
+    expect(screen.getByText(/Parking is limited/)).toBeInTheDocument();
+
+    fireEvent.click(button);
+    expect(screen.queryByText(/Wudu space/)).not.toBeInTheDocument();
   });
 
   it("returns null when data day is invalid", () => {
