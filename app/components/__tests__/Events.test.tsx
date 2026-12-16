@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { Events } from "../Events";
 
 // Mock fetch globally
@@ -39,6 +39,16 @@ describe("Events", () => {
       expect(screen.getByAltText("Event 2")).toBeInTheDocument();
       expect(screen.getByAltText("Event 3")).toBeInTheDocument();
     });
+  });
+
+  it("opens lightbox when an image is clicked", async () => {
+    mockFetch.mockResolvedValueOnce({
+      json: () => Promise.resolve(mockImages),
+    });
+    render(<Events title="Events" />);
+    fireEvent.click(await screen.findByLabelText("View Event 1"));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByText("1 / 3")).toBeInTheDocument();
   });
 
   it("returns null when no images are fetched", async () => {
