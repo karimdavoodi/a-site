@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 import { MobileNav } from "../components/MobileNav";
@@ -8,6 +9,13 @@ import { getZonedNow, MONTH_NAMES } from "../utils/timezone";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+
+export const metadata: Metadata = {
+  title: "Weekly Prayer Times | Al-Salaam Islamic Centre",
+  description:
+    "This week's prayer and iqamah times at Al-Salaam Islamic Centre, Kitchener.",
+  alternates: { canonical: "/weekly_prayer_times" },
+};
 
 // ---- types ----
 

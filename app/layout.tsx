@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import ServiceWorkerRegistration from "./ServiceWorkerRegistration";
+import { OG_IMAGE, SITE_URL } from "./utils/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,9 +14,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = "Al-Salaam Islamic Centre";
+const description = "Serving the Community with Faith and Compassion!";
+
 export const metadata: Metadata = {
-  title: "Al-Salaam Islamic Centre",
-  description: "Serving the Community with Faith and Compassion!",
+  metadataBase: new URL(SITE_URL),
+  title,
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: title,
+    title,
+    description,
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [OG_IMAGE.url],
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

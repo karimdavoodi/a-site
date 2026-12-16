@@ -11,15 +11,23 @@ import { Gallery } from "./components/Gallery";
 import { MobileNav } from "./components/MobileNav";
 import { NextPrayerCountdown } from "./components/PrayerTimeClient";
 import { DonationCard } from "./components/DonationCard";
+import { buildMosqueJsonLd } from "./utils/seo";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export default async function Home() {
   const prayerData = await getPrayerTimesData();
+  const jsonLd = buildMosqueJsonLd(prayerData);
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <AlertBanner />
       <Header />
       <main id="main-content">
